@@ -6,7 +6,7 @@ export class LoginPage extends BasePage {
   private readonly password: Locator;
   private readonly loginBtn: Locator;
   private readonly forgetPassword: Locator;
-  private readonly logo: Locator;
+  private readonly loginErrorMessage: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -14,13 +14,15 @@ export class LoginPage extends BasePage {
     this.password = page.locator("#input-password");
     this.loginBtn = page.locator("//button[text()='Login']");
     this.forgetPassword = page.locator('(//a[text()="Forgotten Password"])[1]');
-    this.logo = page.locator("img");
+    this.loginErrorMessage = page.locator(
+      ".alert.alert-danger.alert-dismissible",
+    );
   }
 
   //Public Action methods
 
   async goToLoginPage() {
-    await this.page.goto("en-gb?route=account/login");
+    await this.page.goto("/en-gb?route=account/login");
   }
 
   async getLoginPageTitle(): Promise<String> {
@@ -36,5 +38,9 @@ export class LoginPage extends BasePage {
     await this.password.fill(password);
     await this.loginBtn.click();
     await this.page.waitForTimeout(2000);
+  }
+
+  async loginPageErrorMessage(): Promise<string> {
+    return await this.loginErrorMessage.innerText();
   }
 }

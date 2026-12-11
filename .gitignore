@@ -1,8 +1,14 @@
 
-# Playwright
+# Dependencies
 node_modules/
+
+# Playwright outputs & cache
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Allure reports & raw results
+/allure-report/
+/allure-results/

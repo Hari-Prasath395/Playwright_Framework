@@ -1,20 +1,14 @@
 import { Page, Locator, expect } from "@playwright/test";
-import { BasePage } from "./Basepage";
+import { BasePage } from "../pages/Basepage";
 
 export class HomePage extends BasePage {
   private readonly headers: Locator;
   private readonly logoutLink: Locator;
-  private readonly searchIcon: Locator;
-  private readonly searchBar: Locator;
 
   constructor(page: Page) {
     super(page);
     this.headers = page.locator("h2");
     this.logoutLink = page.locator("(//a[text()='Logout'])[2]");
-    this.searchIcon = page.locator(
-      "//button[@type='submit' and @class='btn btn-light btn-lg']",
-    );
-    this.searchBar = page.getByPlaceholder("Search");
   }
 
   async getHomePageTitle(): Promise<String> {
@@ -26,7 +20,22 @@ export class HomePage extends BasePage {
     return headersList;
   }
 
-  async isLogoutLinkAvailable() {
-    return await this.logoutLink.isVisible();
+  // async isLogoutLinkAvailable() {
+  //   return await this.logoutLink.isVisible();
+  // }
+
+  async isLogoutLinkAvailable(): Promise<boolean> {
+    try {
+      await this.logoutLink.waitFor({ state: "visible", timeout: 5000 });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async doSearch(searchText: string) {
+    console.log(`Searching for the product :${searchText}`);
+    await this.searchBar.fill(searchText);
+    await this.searchIcon.click();
   }
 }

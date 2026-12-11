@@ -10,6 +10,13 @@
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.7"
+    "@types/node": "^26.6.12",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "xlsx": "^0.18.5"
   }
 }

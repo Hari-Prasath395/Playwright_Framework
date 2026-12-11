@@ -1,30 +1,25 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "../src/pages/LoginPage";
-import { HomePage } from "../src/pages/HomePage";
+import { test, expect } from "../src/fixtures/pageFixtures";
 
-let lp: LoginPage;
-let homePage: HomePage;
-
-test.beforeEach(async ({ page }) => {
-  lp = new LoginPage(page);
-
+test.beforeEach(async ({ loginPage }) => {
   // Navigate to the Login page
-  await lp.goToLoginPage();
-  await lp.LoginToApplication("hariiprasathh395@gmail.com", "H@ri7395");
-  homePage = new HomePage(page);
+  await loginPage.goToLoginPage();
+  await loginPage.LoginToApplication(
+    process.env.USER_NAME!,
+    process.env.PASSWORD!,
+  );
 });
 
-test("Home page title test", async () => {
+test("Home page title test", async ({ homePage }) => {
   let homePageTitle = await homePage.getHomePageTitle();
   expect(homePageTitle).toBe("My Account");
 });
 
-test("Home Page Logout link test", async () => {
+test("Home Page Logout link test", async ({ homePage }) => {
   let isLogoutLinkAvailable = await homePage.isLogoutLinkAvailable();
   expect(isLogoutLinkAvailable).toBeTruthy();
 });
 
-test("Home Page Headers Test", async () => {
+test("Home Page Headers Test", async ({ homePage }) => {
   let headers = await homePage.getHomePageheaders();
   expect.soft(headers).toHaveLength(3);
 });
