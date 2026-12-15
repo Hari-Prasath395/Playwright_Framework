@@ -32,6 +32,8 @@ jobs:
       - name: Run Playwright Tests
         env:
           ENV: qa
+          Auth_Token: ${{ secrets.AUTH_TOKEN }}
+          API_BASE_URL: https://gorest.co.in
         run: npx playwright test --project=chromium
 
       - name: Upload HTML Report
