@@ -1,14 +1,56 @@
-
-# Dependencies
+# Node Modules
+####################################################################
 node_modules/
 
-# Playwright outputs & cache
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
+# Playwright Reports
+####################################################################
+playwright-report/
+blob-report/
+reports/
+test-results/
 
-# Allure reports & raw results
-/allure-report/
-/allure-results/
+# Allure Reports
+####################################################################
+allure-results/
+allure-report/
+
+# Screenshots / Videos / Traces
+####################################################################
+*.png
+*.webm
+*.zip
+
+# Logs
+####################################################################
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build Output
+####################################################################
+dist/
+build/
+out/
+
+# Environment Variables
+####################################################################
+.env
+.env.*
+
+# OS Files
+####################################################################
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE Files
+####################################################################
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+.idea/
+*.iml
