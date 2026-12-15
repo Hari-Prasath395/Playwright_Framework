@@ -62,7 +62,7 @@ for (const data of csvTestData) {
 // ==========================================
 
 const excelTestData = ExcelHelper.readExcel(
-  path.join("src", "testData", "loginData.xlsx"),
+  path.join("src", "testData", "LoginData.xlsx"),
 );
 
 for (const data of excelTestData) {
