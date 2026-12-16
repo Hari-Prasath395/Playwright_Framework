@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Playwright CI/CD Test Reports</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 40px; }
+    .container { max-width: 900px; margin: auto; }
+    h1 { color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    .meta { color: #94a3b8; margin-bottom: 30px; font-size: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { margin-top: 0; color: #e2e8f0; }
+    .links a { display: inline-block; margin-right: 14px; padding: 10px 16px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; }
+    .links a.allure { background: #059669; }
+    .links a:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Enterprise Playwright CI/CD Execution Dashboard</h1>
+    <div class="meta">
+      Run #1 &bull; Branch: main &bull; Triggered by: Hari-Prasath395
+    </div>
+    <div class="card">
+      <h2>🧪 QA Regression Suite</h2>
+      <div class="links">
+        <a href="./qa/html-report/index.html" target="_blank">Playwright HTML Report</a>
+        <a class="allure" href="./qa/allure-report/index.html" target="_blank">Allure Report</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🧪 STAGE Sanity Suite</h2>
+      <div class="links">
+        <a href="./stage/html-report/index.html" target="_blank">Playwright HTML Report</a>
+        <a class="allure" href="./stage/allure-report/index.html" target="_blank">Allure Report</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
