@@ -19,7 +19,7 @@ test("Home Page Logout link test", async ({ homePage }) => {
   expect(isLogoutLinkAvailable).toBeTruthy();
 });
 
-test("Home Page Headers Test", async ({ homePage }) => {
+test("Home Page Headers Test @sanity", async ({ homePage }) => {
   let headers = await homePage.getHomePageheaders();
   expect.soft(headers).toHaveLength(3);
 });

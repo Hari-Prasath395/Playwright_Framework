@@ -26,7 +26,7 @@ test("Verify Forgot Password Link is Available", async ({ loginPage }) => {
 });
 
 // Test Case 3: Verify User Login
-test("Verify User Login", async ({ loginPage, homePage }) => {
+test("Verify User Login @sanity", async ({ loginPage, homePage }) => {
   await loginPage.LoginToApplication(
     process.env.USER_NAME!,
     process.env.PASSWORD!,
