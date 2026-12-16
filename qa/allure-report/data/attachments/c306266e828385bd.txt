@@ -1,0 +1,75 @@
+********************
+[
+  {
+    id: 8738843,
+    name: 'Hari API Automation',
+    email: 'HiTech1797410771099@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738842,
+    name: 'Hari API Automation',
+    email: 'HiTech1797410770463@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738837,
+    name: 'Hari API Automation',
+    email: 'HiTech1797410681302@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738836,
+    name: 'Hari API Automation',
+    email: 'HiTech1797410670097@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738831,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408944231@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738829,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408923100@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738828,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408919116@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738815,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408435551@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738814,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408435351@gmail.com',
+    gender: 'male',
+    status: 'active'
+  },
+  {
+    id: 8738810,
+    name: 'Hari API Automation',
+    email: 'HiTech1797408212631@gmail.com',
+    gender: 'male',
+    status: 'active'
+  }
+]
+Status code is : 200
+Status code is : OK

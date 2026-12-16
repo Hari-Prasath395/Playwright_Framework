@@ -1,0 +1,10 @@
+********************
+{
+  id: 8738846,
+  name: 'Hari API Automation',
+  email: 'HiTech1797410894456@gmail.com',
+  gender: 'male',
+  status: 'active'
+}
+Status code is : 201
+Status code is : Created

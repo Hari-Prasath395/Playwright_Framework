@@ -1,0 +1,7 @@
+{
+  id: 8738845,
+  name: 'Hari API Automation',
+  email: 'HiTech1797410857641@gmail.com',
+  gender: 'male',
+  status: 'inactive'
+}

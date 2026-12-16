@@ -1,0 +1,3 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","266","Home Page Headers Test @sanity","chromium","2026-12-16","failed","2026-12-16","","HomePage.spec.ts","",""
+"","196","Verify User Login @sanity","chromium","2026-12-16","failed","2026-12-16","","LoginPage.spec.ts","",""
