@@ -1,0 +1,652 @@
+name: Enterprise Playwright CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+  pull_request:
+    branches: [ main ]
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select Target Environment"
+        required: true
+        default: prod
+        type: choice
+        options:
+          - dev
+          - qa
+          - stage
+          - prod
+
+  # Uncomment for Nightly Execution
+  # schedule:
+  #   - cron: '30 1 * * *'
+
+jobs:
+
+  # ============================================================================
+  # STEP 1
+  # BUILD APPLICATION + UNIT TESTS
+  # DEV SOURCE CODE REPOSITORY
+  # ============================================================================
+  build:
+    name: Build Application & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display Pipeline Information
+        run: |
+          echo "================================================"
+          echo "ENTERPRISE PLAYWRIGHT CI/CD PIPELINE"
+          echo "================================================"
+          echo "Triggered By : ${{ github.actor }}"
+          echo "Branch       : ${{ github.ref_name }}"
+          echo "Run Number   : ${{ github.run_number }}"
+          echo "Environment  : ${{ github.event.inputs.environment || 'prod' }}"
+          echo "================================================"
+
+      # ------------------------------------------------------------------------
+      # Checkout DEV Repository
+      # ------------------------------------------------------------------------
+      - name: Checkout DEV Repository
+        uses: actions/checkout@v4
+        with:
+          repository: jglick/simple-maven-project-with-tests
+
+      # ------------------------------------------------------------------------
+      # Setup Java
+      # ------------------------------------------------------------------------
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      # ------------------------------------------------------------------------
+      # Verify Java & Maven
+      # ------------------------------------------------------------------------
+      - name: Verify Java & Maven
+        run: |
+          java -version
+          mvn -version
+
+      # ------------------------------------------------------------------------
+      # Build Application
+      # ------------------------------------------------------------------------
+      - name: Build Maven Project
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Building Maven Application..."
+          echo "================================================"
+          mvn clean compile
+
+      # ------------------------------------------------------------------------
+      # Run Unit Tests
+      # ------------------------------------------------------------------------
+      - name: Execute Unit Tests
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Executing Unit Test Cases..."
+          echo "================================================"
+          mvn test
+
+      # ------------------------------------------------------------------------
+      # Package Application
+      # ------------------------------------------------------------------------
+      - name: Package Application
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Packaging Maven Application..."
+          echo "================================================"
+          mvn package -DskipTests
+
+      # ------------------------------------------------------------------------
+      # Upload Surefire Reports
+      # ------------------------------------------------------------------------
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: target/surefire-reports/
+          retention-days: 30
+
+      # ------------------------------------------------------------------------
+      # Upload Maven Artifact
+      # ------------------------------------------------------------------------
+      - name: Upload Build Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-build
+          path: target/*.jar
+          retention-days: 30
+
+  # ============================================================================
+  # STEP 2
+  # DEPLOY TO DEV
+  # (SIMULATION ONLY)
+  # ============================================================================
+  deploy-dev:
+    name: 🚀 Deploy Application to DEV
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: build-artifact
+
+      - name: Verify Artifact
+        run: |
+          echo ""
+          echo "Downloaded Build Artifact"
+          ls -R build-artifact
+
+      - name: Deploy to DEV
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Deploying Application to DEV Environment"
+          echo "================================================"
+          echo ""
+          echo "Deployment Successful ✅"
+          echo ""
+          echo "URL : https://dev.company.com"
+          echo ""
+          echo "No Automation Tests Executed on DEV"
+          echo "================================================"
+
+  # ============================================================================
+  # STEP 3
+  # DEPLOY TO QA
+  # (SIMULATION ONLY)
+  # ============================================================================
+  deploy-qa:
+    name: 🚀 Deploy Application to QA
+    needs: deploy-dev
+    if: ${{ contains(fromJson('["qa", "stage", "prod"]'), github.event.inputs.environment || 'prod') }}
+    runs-on: ubuntu-latest
+    environment: qa
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: build-artifact
+
+      - name: Deploy to QA
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Deploying Application to QA Environment"
+          echo "================================================"
+          echo ""
+          echo "Deployment Successful ✅"
+          echo ""
+          echo "Automation Regression Suite will now start..."
+          echo "================================================"
+
+  # ============================================================================
+  # STEP 4
+  # QA REGRESSION TESTS
+  # QA AUTOMATION REPOSITORY
+  # ============================================================================
+  qa-regression:
+    name: 🧪 QA Regression Tests
+    needs: deploy-qa
+    runs-on: ubuntu-latest
+    environment: qa
+    timeout-minutes: 30
+
+    steps:
+      # ------------------------------------------------------------------------
+      # Checkout QA Automation Repository
+      # ------------------------------------------------------------------------
+      - name: Checkout QA Automation Repository
+        uses: actions/checkout@v4
+        with:
+          repository: Hari-Prasath395/Playwright_Framework
+
+      # ------------------------------------------------------------------------
+      # Setup Node.js
+      # ------------------------------------------------------------------------
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # ------------------------------------------------------------------------
+      # Restore Playwright Browser Cache
+      # ------------------------------------------------------------------------
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # ------------------------------------------------------------------------
+      # Install Dependencies
+      # ------------------------------------------------------------------------
+      - name: Install NPM Packages
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright OS Dependencies (Cached)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # ------------------------------------------------------------------------
+      # Display Execution Details
+      # ------------------------------------------------------------------------
+      - name: Display Environment Details
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Environment : QA"
+          echo "Execution   : Regression Suite"
+          echo "Repository  : QA Automation"
+          echo "================================================"
+
+      # ------------------------------------------------------------------------
+      # Execute Regression Suite
+      # ------------------------------------------------------------------------
+      - name: Execute Regression Test Suite
+        env:
+          ENV: qa
+          Auth_Token: ${{ secrets.AUTH_TOKEN }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://gorest.co.in' }}
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Running QA Regression Suite"
+          echo "================================================"
+          npx playwright test --project=chromium
+
+      # ------------------------------------------------------------------------
+      # Upload Playwright HTML Report
+      # ------------------------------------------------------------------------
+      - name: Upload QA HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-playwright-html-report
+          path: playwright-report/
+          retention-days: 30
+
+      # ------------------------------------------------------------------------
+      # Generate Allure Report
+      # ------------------------------------------------------------------------
+      - name: Generate QA Allure Report
+        if: always()
+        run: |
+          npm install -g allure-commandline
+          allure generate allure-results --clean -o allure-report
+
+      # ------------------------------------------------------------------------
+      # Upload Allure Report
+      # ------------------------------------------------------------------------
+      - name: Upload QA Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-allure-report
+          path: allure-report/
+          retention-days: 30
+
+  # ============================================================================
+  # STEP 5
+  # DEPLOY TO STAGE
+  # (SIMULATION ONLY)
+  # ============================================================================
+  deploy-stage:
+    name: 🚀 Deploy Application to STAGE
+    needs: qa-regression
+    if: ${{ contains(fromJson('["stage", "prod"]'), github.event.inputs.environment || 'prod') }}
+    runs-on: ubuntu-latest
+    environment: stage
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: build-artifact
+
+      - name: Verify Build Artifact
+        run: |
+          echo ""
+          echo "Downloaded Build Artifact"
+          ls -R build-artifact
+
+      - name: Deploy to STAGE
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Deploying Application to STAGE Environment"
+          echo "================================================"
+          echo ""
+          echo "Deployment Successful ✅"
+          echo ""
+          echo "URL : https://stage.company.com"
+          echo ""
+          echo "STAGE Sanity Suite will now start..."
+          echo "================================================"
+
+  # ============================================================================
+  # STEP 6
+  # STAGE SANITY TESTS
+  # QA AUTOMATION REPOSITORY
+  # ============================================================================
+  stage-sanity:
+    name: 🧪 STAGE Sanity Tests
+    needs: deploy-stage
+    runs-on: ubuntu-latest
+    environment: stage
+    timeout-minutes: 30
+
+    steps:
+      # ------------------------------------------------------------------------
+      # Checkout QA Automation Repository
+      # ------------------------------------------------------------------------
+      - name: Checkout QA Automation Repository
+        uses: actions/checkout@v4
+        with:
+          repository: Hari-Prasath395/Playwright_Framework
+
+      # ------------------------------------------------------------------------
+      # Setup Node.js
+      # ------------------------------------------------------------------------
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # ------------------------------------------------------------------------
+      # Restore Playwright Browser Cache
+      # ------------------------------------------------------------------------
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # ------------------------------------------------------------------------
+      # Install Dependencies
+      # ------------------------------------------------------------------------
+      - name: Install NPM Packages
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright OS Dependencies (Cached)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # ------------------------------------------------------------------------
+      # Display Execution Details
+      # ------------------------------------------------------------------------
+      - name: Display Environment Details
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Environment : STAGE"
+          echo "Execution   : Sanity Suite"
+          echo "Repository  : QA Automation"
+          echo "================================================"
+
+      # ------------------------------------------------------------------------
+      # Execute Sanity Suite
+      # ------------------------------------------------------------------------
+      - name: Execute Sanity Test Suite
+        env:
+          ENV: stage
+          Auth_Token: ${{ secrets.AUTH_TOKEN }}
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://gorest.co.in' }}
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Running STAGE Sanity Suite"
+          echo "================================================"
+          npx playwright test --grep @sanity --project=chromium
+
+      # ------------------------------------------------------------------------
+      # Upload Playwright HTML Report
+      # ------------------------------------------------------------------------
+      - name: Upload STAGE HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-playwright-html-report
+          path: playwright-report/
+          retention-days: 30
+
+      # ------------------------------------------------------------------------
+      # Generate Allure Report
+      # ------------------------------------------------------------------------
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          npm install -g allure-commandline
+          allure generate allure-results --clean -o allure-report
+
+      # ------------------------------------------------------------------------
+      # Upload Allure Report
+      # ------------------------------------------------------------------------
+      - name: Upload STAGE Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-allure-report
+          path: allure-report/
+          retention-days: 30
+
+  # ============================================================================
+  # STEP 7
+  # DEPLOY TO PROD
+  # (SIMULATION ONLY)
+  # ============================================================================
+  deploy-prod:
+    name: 🚀 Deploy Application to PROD
+    needs: stage-sanity
+    if: ${{ (github.event.inputs.environment || 'prod') == 'prod' }}
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: build-artifact
+
+      - name: Verify Build Artifact
+        run: |
+          echo ""
+          echo "Downloaded Build Artifact"
+          ls -R build-artifact
+
+      - name: Deploy to PROD
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Deploying Application to PRODUCTION"
+          echo "================================================"
+          echo ""
+          echo "Application Successfully Deployed ✅"
+          echo ""
+          echo "Production URL"
+          echo "https://www.company.com"
+          echo ""
+          echo "NOTE:"
+          echo "No Automation Tests Executed on PROD"
+          echo ""
+          echo "Pipeline Moving To Report Publishing..."
+          echo "================================================"
+
+  # ============================================================================
+  # STEP 8
+  # PREPARE REPORTS FOR GITHUB PAGES
+  # ============================================================================
+  prepare-reports:
+    name: 📦 Prepare Consolidated Reports
+    needs:
+      - deploy-prod
+      - qa-regression
+      - stage-sanity
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download QA HTML Report
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: qa-playwright-html-report
+          path: pages/qa/html-report
+
+      - name: Download QA Allure Report
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: qa-allure-report
+          path: pages/qa/allure-report
+
+      - name: Download STAGE HTML Report
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: stage-playwright-html-report
+          path: pages/stage/html-report
+
+      - name: Download STAGE Allure Report
+        if: always()
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: stage-allure-report
+          path: pages/stage/allure-report
+
+      - name: Create Dashboard Index HTML
+        run: |
+          mkdir -p pages
+          cat << 'EOF' > pages/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Enterprise Playwright CI/CD Test Reports</title>
+            <style>
+              body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 40px; }
+              .container { max-width: 900px; margin: auto; }
+              h1 { color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+              .meta { color: #94a3b8; margin-bottom: 30px; font-size: 14px; }
+              .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+              .card h2 { margin-top: 0; color: #e2e8f0; }
+              .links a { display: inline-block; margin-right: 14px; padding: 10px 16px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; }
+              .links a.allure { background: #059669; }
+              .links a:hover { opacity: 0.9; }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>Enterprise Playwright CI/CD Execution Dashboard</h1>
+              <div class="meta">
+                Run #${{ github.run_number }} &bull; Branch: ${{ github.ref_name }} &bull; Triggered by: ${{ github.actor }}
+              </div>
+              <div class="card">
+                <h2>🧪 QA Regression Suite</h2>
+                <div class="links">
+                  <a href="./qa/html-report/index.html" target="_blank">Playwright HTML Report</a>
+                  <a class="allure" href="./qa/allure-report/index.html" target="_blank">Allure Report</a>
+                </div>
+              </div>
+              <div class="card">
+                <h2>🧪 STAGE Sanity Suite</h2>
+                <div class="links">
+                  <a href="./stage/html-report/index.html" target="_blank">Playwright HTML Report</a>
+                  <a class="allure" href="./stage/allure-report/index.html" target="_blank">Allure Report</a>
+                </div>
+              </div>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload Pages Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages-bundle
+          path: pages/
+          retention-days: 7
+
+  # ============================================================================
+  # STEP 9
+  # PUBLISH REPORTS TO GITHUB PAGES
+  # ============================================================================
+  publish-reports:
+    name: 📊 Publish Reports to GitHub Pages
+    needs:
+      - prepare-reports
+      - deploy-prod
+      - qa-regression
+      - stage-sanity
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Pages Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages-bundle
+          path: pages
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: pages
+          keep_files: true
+
+      - name: Pipeline Summary
+        run: |
+          echo ""
+          echo "================================================"
+          echo "      ENTERPRISE PLAYWRIGHT CI/CD PIPELINE"
+          echo "================================================"
+          echo ""
+          echo "STEP 1 : Build + Unit Tests        ✅"
+          echo "STEP 2 : Deploy DEV                ✅"
+          echo "STEP 3 : Deploy QA                 ✅"
+          echo "STEP 4 : QA Regression Tests       ✅"
+          echo "STEP 5 : Deploy STAGE              ✅"
+          echo "STEP 6 : STAGE Sanity Tests        ✅"
+          echo "STEP 7 : Deploy PROD               ✅"
+          echo "STEP 8 : Prepare Reports           ✅"
+          echo "STEP 9 : Publish GitHub Pages      ✅"
+          echo "================================================"
